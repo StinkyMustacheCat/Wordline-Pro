@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Wordline</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>../../assets/Wordline.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wordline.Engine/Wordline.Engine.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.5" />
+    <AvaloniaResource Include="../../assets/Wordline.ico" Link="Assets/Wordline.ico" />
+  </ItemGroup>
+</Project>

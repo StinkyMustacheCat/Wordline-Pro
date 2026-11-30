@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Wordline.Media/Wordline.Media.csproj" /></ItemGroup>
+</Project>

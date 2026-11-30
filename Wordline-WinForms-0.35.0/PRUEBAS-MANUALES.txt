@@ -1,0 +1,256 @@
+Wordline Pro 0.27.0 — pruebas manuales de audio, texto y efectos
+
+Estas pruebas son para compilaciones locales. No se incluyen los ZIP portables
+históricos ni runtimes de terceros; prepara las dependencias por separado según
+COMPILACION.md.
+Conserva runtime y ejecuta Wordline.exe.
+Trabaja con copias de tus audios y guarda un proyecto nuevo. Los archivos
+originales no se modifican, pero deben permanecer en sus rutas.
+
+1. Interfaz: confirma que reproducir/pausar y grabar/detener están en la
+   barra fija entre la onda y el texto, junto con Analizar, Reanalizar,
+   Eliminar y los saltos entre marcadores.
+   Clic derecho en la onda: cortar, copiar, pegar, eliminar, recortar, deshacer,
+   rehacer y ajustar vista. La tuerca junto a Grabar configura micrófono y
+   entrada previa; los modos de grabación ya no saturan el menú de la onda.
+2. Reproducción: Espacio alterna reproducir/pausar sin volver al inicio. Esc
+   detiene. Prueba desde el principio, en el centro y cerca del final de un
+   audio de varios minutos. Prueba la repetición de una selección y 1,5×.
+3. Edición: selecciona con arrastre, pulsa Supr y comprueba que el hueco se
+   cierra. Deshaz y rehace. Usa Ctrl+C/X/V y «Conservar solo la selección».
+   Pegar debe estar desactivado en el menú hasta copiar audio en Wordline.
+4. Precisión: Ctrl+G permite escribir tiempos exactos. Ajusta los bordes a
+   cruces por cero y escucha el empalme. Ctrl+rueda amplía el tiempo y
+   Mayús+rueda amplía los picos sin cambiar el sonido.
+5. Marcadores: M añade uno; Mayús+M va al siguiente y Ctrl+M al anterior.
+   Añade uno después de un corte, elimina audio antes y comprueba que el
+   marcador acompaña el contenido. Guarda y vuelve a abrir el proyecto.
+6. Grabación: con un micrófono real, graba insertando en el cursor. Los picos
+   y el cursor deben avanzar en vivo, sin barra de indexación. Comprueba el
+   aviso CLIP si saturas la entrada. Detén con el cuadrado rojo, escucha la
+   toma y verifica el WAV en Recordings.
+7. Regrabación: selecciona una frase, pon el lector dentro y pulsa Grabar.
+   La toma debe detenerse al final de la selección. Repite con «Entrada
+   previa: 3 segundos» desde la tuerca: primero se oye el audio anterior,
+   luego comienza la captura y solo se reemplaza el tramo grabado.
+8. Recuperación: intenta cerrar durante una toma. Debe detenerla y conservar
+   el WAV antes de dejarte cerrar. Un cierre inesperado aún puede recuperarse
+   al abrir de nuevo mediante el archivo de Recordings.
+9. Exporta a WAV, escucha el archivo completo y confirma su duración.
+   Revisa que los originales conserven tamaño y fecha. Repite con un archivo
+   largo, un MP3 y un WAV, y cambia de micrófono si tienes varios.
+
+10. Analiza un WAV con voz clara. Deben aparecer palabras arriba y el texto
+    continuo abajo. Al hacer clic en una palabra de la franja superior,
+    se selecciona el audio correspondiente.
+11. Corrige una palabra: confirma que solo cambia el texto, no el sonido.
+    Guarda como .wordline, cierra, vuelve a abrir y verifica la corrección.
+12. Selecciona varias palabras, usa Espacio para escucharlas y Eliminar en
+    la barra. Comprueba que
+    el hueco se cierra y el texto sigue el corte. Deshacer debe restaurar
+    ambos. Repite con un corte iniciado en la onda.
+13. Reanaliza un tramo que contenga una palabra corregida. La corrección
+    manual no debe sobrescribirse.
+14. Prueba voz tenue y ruido. Un tono sin voz no debe aparecer como palabras.
+    Escucha las marcas Posible voz y Sonido sin identificar; marca Voz
+    ininteligible tras escuchar cuando corresponda.
+15. Graba al menos 20 segundos. La onda debe avanzar inmediatamente; el
+    texto provisional llegará por bloques según tu equipo. Al detener,
+    el WAV se conserva y se vuelve a analizar solo la toma.
+16. Guarda, modifica el proyecto, espera unos dos minutos y al cerrar elige
+    «No» en guardar manualmente. Al abrir debe ofrecer recuperar la copia
+    automática más reciente.
+17. Mueve una copia del audio original y abre el proyecto. Wordline debe
+    pedir reubicarlo y rechazar un archivo diferente.
+18. Si quieres ver el icono .wordline en el Explorador, ejecuta el script
+    opcional Registrar-Icono-Proyecto.ps1 desde la carpeta definitiva.
+19. Arrastra los dos divisores horizontales: agranda y reduce las franjas
+    de palabras, onda y texto; comprueba que los tiempos siguen alineados.
+20. En un audio largo usa «Ajustar vista». Debe verse hasta el final real,
+    incluido un tramo final grabado en silencio. Acércate y usa la rueda:
+    no debe permitir navegar infinitamente más allá del final.
+21. Amplía la onda de una respiración o voz tenue. Deben distinguirse el
+    cuerpo claro de la señal y sus picos exteriores más oscuros. Mayús+rueda
+    solo cambia la visualización, no el archivo ni su volumen.
+22. Reproduce un audio analizado: la palabra activa debe destacarse arriba
+    y abajo. Seleccionar audio debe seleccionar el texto aproximado.
+
+23. En TEXTO EN TIEMPO, arrastra el centro de una palabra para moverla y
+    sus bordes para ajustar inicio o fin. Debe detenerse ante otro texto;
+    con Alt al soltar puede cubrirlo. Deshacer debe recuperar ambos.
+24. Selecciona un hueco en la franja de texto y, con clic derecho, crea un
+    segmento. Reanaliza luego ese hueco. Sobre un segmento de varias
+    palabras, prueba Dividir aquí: no debe duplicarlas.
+25. Corta audio dentro de una palabra. Debe conservarse el fragmento del
+    segmento y verse borde naranja; reanaliza el segmento si hace falta.
+26. Marca una selección vacía como Pausa verificada. Deja otra sin marcar
+    y otra como Voz ininteligible. Exporta TXT: deben aparecer PAUSA,
+    SIN TEXTO y VOZ ININTELIGIBLE como categorías distintas, con tiempos
+    inicio/fin de precisión milisegundo y duración correcta del hueco.
+27. Exporta SRT, VTT, ASS, SSA, TTML, SBV y LRC desde el botón bajo
+    Revisiones. Todos los formatos deben verse antes de «Guardar archivo».
+    Comprueba en un reproductor o editor de subtítulos que
+    agrupan palabras legiblemente y siguen el audio corregido.
+28. Con Ctrl+rueda aléjate muchas veces en un audio corto y otro largo:
+    debe detenerse cuando todo el audio cabe en pantalla, sin dejarlo como
+    una raya. Acércate repetidamente y comprueba que el zoom también tiene
+    límite y mantiene el punto bajo el cursor.
+29. Haz clic una sola vez en un hueco entre assets de texto: debe quedar
+    seleccionado el audio de ese hueco, aunque contenga sonido. Arrastra un
+    borde de un asset y observa que la selección de la onda cambie antes
+    de soltar el ratón.
+30. Mueve y redimensiona manualmente un asset: no debe quedar naranja.
+    Corta luego audio dentro de otro: ese sí debe quedar naranja hasta que
+    se revise su sincronía.
+31. Verifica que los botones anterior/siguiente marcador funcionan desde
+    el centro de la barra y ya no están duplicados en el menú de la onda.
+    Corregir texto debe encontrarse en el menú contextual del texto.
+
+32. En un audio con voz poco clara y ruido, revisa cada «Posible voz»:
+    si Whisper propuso texto sin confirmación acústica debe verse como duda,
+    no desaparecer. Comprueba también que un tono no se convierta en palabra.
+33. Importa un SRT y un VTT junto al botón Exportar. Comprueba la vista previa,
+    que no cambie el audio y que Ctrl+Z restaure la transcripción anterior.
+    Prueba un archivo con tiempos superpuestos y otro que exceda el audio:
+    ambos deben rechazarse sin modificar el proyecto.
+34. Abre Limpieza… con una toma que tenga pausas, muletillas y repeticiones.
+    Nada debe cortarse hasta que marques y confirmes sugerencias. Escucha
+    cada tramo antes. Tras aplicar, comprueba las marcas de empalme y que
+    un único Ctrl+Z restaure todo el lote.
+35. Abre Gadget y prueba sus tres tamaños. En mínimo deben verse grabar,
+    pausa, T, Mic, ajustes, onda, tamaño y X. Muévelo, minimiza Wordline y
+    confirma que permanece visible. En tamaño ampliado, Alt+Tab debe cambiar
+    de aplicación y permitir escribir en el campo elegido.
+36. Graba desde el gadget. Pausa durante unos segundos: ese tiempo no debe
+    añadirse al WAV. Silencia Mic durante otros segundos: el WAV debe incluir
+    ese tramo como silencio. Detén: la toma debe quedar en Recordings y
+    reanalizarse en Wordline. Prueba también cambiar el micrófono en ajustes.
+37. Activa T sin pulsar grabar. Dicta al menos diez segundos en un campo
+    editable de Bloc de notas y luego en Chrome y Word. Comprueba qué campos
+    aceptan escritura y cuáles pasan al panel desplegable. Cambia el foco
+    durante el análisis y verifica que nunca escribe en una contraseña.
+38. Activa T y grabar a la vez: el texto debe avanzar por bloques, mientras
+    la toma completa sigue guardándose y se reanaliza al detener. Desactiva
+    T y confirma que la grabación continúa. Activa T sola otra vez y comprueba
+    que no queda un WAV permanente de esa sesión de dictado.
+
+39. Dicta texto en el gadget ampliado. Copiar debe enviarlo al portapapeles;
+    Limpiar debe pedir confirmación y borrar solo el historial mostrado, no
+    el audio ni el texto del proyecto. Prueba X en reposo y durante una toma:
+    en la toma debe pedir confirmación, conservar el WAV y procesarlo.
+40. Cambia a la ventana mínima de Wordline: el reloj, la tuerca, las
+    herramientas y el botón de velocidad deben permanecer visibles. Vuelve
+    al tamaño grande y comprueba que no haya superposiciones.
+41. Selecciona audio y pulsa Espacio. Debe detenerse al final de la selección;
+    pulsa Espacio otra vez y debe comenzar desde el inicio de la misma.
+    Pausa a mitad y reanuda: no debe saltar al comienzo.
+42. Pulsa el botón de velocidad hasta 3×; clic derecho y ajusta el control
+    fino. Escucha una frase a 1×, 1,25×, 1,5×, 2× y 3×. La duración de
+    reproducción cambia, pero el proyecto y el audio exportado no.
+43. Crea una selección de varios segundos y coloca el lector en medio.
+    Graba: debe reemplazar solo desde el lector hasta el fin de la selección
+    y detenerse allí. Repite deteniendo antes: el resto original debe quedar.
+    Deshaz ambas tomas y verifica que el original y el texto externo al tramo
+    no cambien. Sin selección, debe grabar libremente desde el lector.
+44. En la tuerca elige entrada previa de 3 segundos; la voz anterior debe
+    reproducirse antes de activar el micrófono. Prueba también «Grabar aquí
+    (ignorar selección)». Si cancelas durante la entrada previa, no debe
+    aparecer una toma invisible.
+45. Haz clic derecho sobre la cabecera de un marcador: debe aparecer su menú
+    con eliminar ese marcador. En el resto de la onda debe quedar solo
+    «Añadir marcador aquí». Comprueba «Selección por tiempo» y que el ajuste
+    para evitar chasquidos esté en el submenú Ajustes de corte.
+
+Prueba adicional: selecciona 2 s de audio y arrastra el control flotante de
+ganancia en ambas direcciones; comprueba la onda, Ctrl+Z y Ctrl+Mayús+Z.
+Abre el gadget, pulsa Gadget de nuevo y confirma que se cierra. Minimiza
+Wordline con gadget abierto y cerrado; solo debe permanecer si estaba abierto.
+Inicia una grabación con gadget cerrado y verifica que aparezca.
+
+Busca y abre con doble clic Compresor, EQ, Reducción de ruido, Eco y Ambiente
+breve. Ajusta parámetros mientras el panel sigue abierto; preescucha,
+apaga/enciende el efecto y aplica. Verifica la marca FX, «Efectos aplicados»,
+deshacer, guardar/reabrir y exportar WAV. La transcripción debe conservar sus
+palabras y tiempos. Repite con selección que cruce dos clips y confirma que
+ambos quedan procesados. Los efectos creativos pueden sonar distintos a
+Audition; aquí se prueban su alcance y coherencia, no equivalencia exacta.
+
+Anota fallo, paso, formato, duración e instante. No hay multipista.
+Los tiempos de palabra son estimados: escucha antes de hacer cortes finos.
+La grabación y el reconocimiento durante ella requieren tu validación real.
+
+Entrega 0.34.0: comprobaciones nuevas
+46. Activa T y desactívala mientras procesa la última frase. Debe apagarse
+    visualmente de inmediato; espera a que termine el último bloque de texto.
+47. Clic derecho en un medio: comprueba ubicación, inserción al principio y
+    final, copia normal, copia con texto, transcripción y retirada. La copia
+    comparte el archivo original; no crea ni borra un WAV físico.
+48. Si el medio está en uso, «Quitar del proyecto» debe advertir cuántos usos
+    saldrán de la línea de tiempo y pedir confirmación. Confirma y comprueba
+    que los huecos se cierren, que texto y marcadores sigan sincronizados y
+    que un solo Ctrl+Z restaure todo. El archivo original debe seguir en disco.
+49. Transcribe un medio desde su menú contextual y continúa navegando por
+    Wordline mientras se procesa. Al terminar, crea copia con transcripción
+    e insértala: palabras y marcas deben seguir al audio.
+50. Exporta TXT de Wordline y vuelve a importarlo junto al botón Exportar.
+    Comprueba palabras, pausas verificadas, posible voz y voz ininteligible.
+    «SIN TEXTO» no se debe convertir en silencio. Cancela la vista previa y
+    confirma que no haya cambios; importa y deshaz con Ctrl+Z.
+51. Prueba un TXT con marcas de revisión solapadas, sin cabecera y con tiempo mayor que
+    el audio: cada uno debe rechazarse sin tocar la transcripción actual.
+52. En el inspector de efectos, el botón ▶ debe reproducir en contexto desde
+    el lector; «Solo tramo» debe limitarse a la selección afectada. Cambia
+    parámetros, compara apagando el efecto y escucha antes de Aplicar.
+53. Aplica Cambiar tono a ±3 y ±12 semitonos. La voz debe cambiar de altura,
+    pero no la duración ni los tiempos de transcripción. Guarda, reabre,
+    deshaz y exporta. Repite con graves, agudos, nivelador y restauración de
+    picos recortados.
+54. Selecciona 1–3 s de ruido sin voz. Abre «Reducción con huella» sobre un
+    tramo objetivo, toma la huella de la selección de ruido y revisa la
+    gráfica de graves/medios/agudos. Compara bypass, escucha el tramo y aplica
+    solo si mejora. La huella no debe afectar texto, tiempos ni original.
+55. Prueba un proyecto largo con cortes, efectos consecutivos, deshacer,
+    guardado, reapertura y exportación. Escucha los empalmes y anota cualquier
+    artefacto: las pruebas automatizadas no sustituyen la escucha manual.
+Wordline Pro 0.34.2 · cambios de esta entrega
+
+1. En la franja de texto, clic izquierdo selecciona el asset sin seleccionar audio. Supr elimina solo el texto; Ctrl+Z lo restaura.
+2. Doble clic sobre un asset selecciona su tramo de audio. Ctrl+clic izquierdo o F2 sobre el asset seleccionado abre la corrección de texto.
+3. Sin clips de audio, Exportar WAV aparece desactivado. El exportador de subtítulos se activa cuando también hay palabras.
+4. Durante una toma, abre/cierra repetidamente el gadget. Una sola confirmación debe terminar la toma, guardar el WAV y cerrar el gadget sin duplicar acciones.
+5. En Cambiar tono, prueba +2 semitonos y +50 centésimas; escucha el tramo y exporta. El cambio total debe ser +2,5 semitonos sin variar duración.
+6. En Compresor multibanda, prueba Equilibrado y Mejorar bajos · Wordline, modifica umbral/relación/ganancia por banda, cruces, encendido de banda y salida. Escucha en contexto y solo tramo. Aplica y comprueba que la transcripción no cambió.
+
+Wordline Pro 0.34.3 · pulido local
+
+1. Empieza a grabar, cierra el gadget y comprueba que la grabación continúa en la línea de tiempo. Ábrelo de nuevo: los controles deben reflejar la toma activa. Detén la grabación y comprueba el WAV.
+2. Activa T y cierra el gadget: solo en ese caso debe aparecer un aviso de que seguirá escribiendo en segundo plano. Reabre el gadget para apagar T.
+3. Arrastra el divisor vertical a la derecha del panel izquierdo. El buscador y los nombres de los efectos deben ganar espacio. Comprueba las carpetas e iconos con la ventana estrecha y ancha.
+4. El icono rojo de grabación debe caber entero en la barra de herramientas y cambiar a cuadrado durante una toma.
+5. Exporta WAV, FLAC, MP3, M4A, MP4 solo audio, MKA, OGG, Opus, AAC y WMA según necesites. WAV, MP4 y MKA permiten marcar «Incluir subtítulos dentro del archivo» si hay transcripción; los demás formatos explican que el subtítulo se exporta por separado.
+6. En WAV se guardaba el formato elegido en metadatos RIFF INFO. En la entrega 0.34.4 se reemplaza por el TXT Wordline por palabra. En MKA siguen SRT, ASS y WebVTT; en MP4 se usa MOV_TEXT. El TXT independiente conserva su formato.
+
+Wordline Pro 0.34.4 · contrato de subtítulos con MGT
+
+1. Exporta una transcripción a TXT: cabecera y líneas por palabra o hueco deben conservarse exactamente como antes.
+2. Marca «Incluir subtítulos dentro del archivo» y exporta WAV. El formato indicado es Wordline TXT por palabra. El WAV debe escucharse normalmente; la información está en metadatos y no aparece como una pista de subtítulos del reproductor.
+3. Exporta MP4 solo audio y MKA con la misma opción. Ambos deben contener el TXT por palabra y una pista de subtítulos legibles. En MKA prueba SRT y VTT: el TXT por palabra debe ser el mismo en los dos casos.
+4. Exporta los mismos formatos sin marcar la opción. Deben seguir siendo archivos de audio válidos, sin el dato de transcripción incorporado.
+5. Exporta SRT y VTT desde el panel de texto. Siguen disponibles como archivos independientes para lectores y editores de subtítulos.
+
+Wordline Pro 0.34.5 · recuperación al importar audio
+
+1. Importa WAV, MP4 solo audio y MKA exportados con TXT Wordline incrustado. El panel de medios debe indicar que tienen texto y la franja de palabras debe mostrar palabras, huecos y pausas en la posición donde insertaste cada audio.
+2. Importa un WAV con SRT, VTT, ASS, SSA, TTML, SBV o LRC incrustado. Debe recuperarse como segmentos por bloque. LRC estima el final de cada segmento: revisa sus bordes marcados.
+3. Importa MP4 con MOV_TEXT y MKA con SRT, ASS o WebVTT sin TXT canónico. Deben aparecer segmentos por bloque. Si hay varias pistas, elige una o carga solo el audio.
+4. Importa un archivo con TXT canónico y pista agrupada. Debe preferirse el TXT. Si el TXT está dañado, debe avisar y ofrecer la pista de texto disponible; el audio debe cargar incluso si falla el texto.
+5. Guarda y reabre el proyecto, mueve o corta audio, deshaz y vuelve a exportar. Los tiempos deben acompañar al medio. Al exportar texto solo por bloques, WAV, MP4 y MKA deben conservar esos bloques sin anunciar tiempos exactos por palabra.
+
+Wordline Pro 0.34.6 · WordFinder
+
+1. Abre «Buscar voz» o pulsa Ctrl+F. Busca una palabra que aparezca en el montaje y en algún medio original. Deben verse ambos resultados, con lugar, tiempo y palabras de contexto.
+2. Busca una frase con mayúsculas, puntuación y acentos diferentes; debe encontrar la misma secuencia de palabras. Activa «Coincidencias parciales» y prueba un fragmento de palabra. Sin la casilla, ese fragmento no debe coincidir.
+3. Selecciona un resultado del montaje y pulsa «Ir al montaje»: se selecciona el intervalo y el lector salta al inicio. Repite con un resultado original que aún esté íntegro en la línea de tiempo.
+4. Busca una toma original que ya cortaste del montaje: «Ir al montaje» debe quedar desactivado; «Escuchar» debe reproducir ese fragmento original sin insertarlo ni cambiar la edición.
+5. Corrige una palabra del montaje, deja WordFinder abierto y búscala. El resultado debe actualizarse. Guarda, cierra y reabre el proyecto; repite la búsqueda.
+6. Importa un subtítulo por bloques y busca una frase dentro de un bloque. El resultado debe indicar «Por bloque» y seleccionar o escuchar el tiempo completo del bloque, sin fingir tiempos por palabra.

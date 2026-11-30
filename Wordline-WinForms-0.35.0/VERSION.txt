@@ -1,0 +1,2 @@
+Wordline Pro 0.35.0
+Proyecto local independiente
