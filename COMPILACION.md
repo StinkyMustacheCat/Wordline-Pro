@@ -1,22 +1,27 @@
-# Compilar las dos versiones
+# Compilar Wordline en Windows x64
 
-Este repositorio contiene solo fuentes. Los resultados de compilación son locales y no son una distribución preparada para compartir. No subas ejecutables, DLL, carpetas `runtime`, modelos ni archivos de audio a GitHub.
+## Avalonia 0.37.0 Preview 1
 
-## Wordline Avalonia 0.36.0
+1. Instala el SDK de .NET 8. Ejecuta `Build.ps1` desde `Wordline-Avalonia-0.37.0-preview.1`. Restaura Avalonia 11.2.5 mediante NuGet y compila en `work/publish/Wordline-Pro-0.37.0-Preview-1-win-x64/`.
+2. Instala .NET 8 para ejecutar esa compilación. Coloca tus binarios x64 de FFmpeg y FFprobe en `runtime/`, junto a `Wordline.exe`. Wordline usa FFmpeg como proceso separado. La compilación de referencia local fue Gyan FFmpeg 9.0.1 Essentials. Para montajes densos, FFmpeg debe admitir `-/filter_complex`.
+3. Abre `Wordline.exe` o `Wordline-Software.cmd` si quieres forzar el dibujo por software.
 
-1. En Windows x64, instala el SDK de .NET 8. Los proyectos restauran Avalonia 11.2.5 por NuGet.
-2. Ejecuta `Build.ps1` desde esa subcarpeta. El resultado de desarrollo queda bajo `work/publish/`; usa el runtime de .NET 8 instalado en el equipo y no incluye FFmpeg.
-3. Para usar funciones de medios, crea `runtime/` junto a `Wordline.exe` y coloca ahí, por tu cuenta, `ffmpeg.exe` y `ffprobe.exe`. La documentación de la copia local menciona Gyan FFmpeg `9.0.1-essentials_build`, pero este repositorio no incluye ni verifica esos binarios, sus hashes ni su fuente correspondiente. Revisa las condiciones exactas de la copia que obtengas.
+### Habilitar transcripción por CPU
 
-Para comprobar el motor y la ventana con un proyecto de referencia, consulta `Wordline-Avalonia-0.36.0/README.md`.
+En las rutas de esta tabla, `<app>` es la carpeta que contiene el ejecutable.
 
-## Wordline WinForms 0.35.0
+| Ruta de ejecución | Contenido que debes preparar |
+| --- | --- |
+| `<app>/runtime/python/python.exe` | Python 3.11 x64 con faster-whisper instalado. En la instalación de Python para Windows, puedes elegir `<app>/runtime/python` como destino. Instala dependencias con `runtime/python/python.exe -m pip install faster-whisper==1.2.1` desde `<app>`. |
+| `<app>/runtime/asr/wordline_asr.pyc` | Ejecuta `Build.ps1 -PythonPath <ruta-a-python.exe>` desde la carpeta de fuentes. Usa Python 3.11 para generar el módulo con la misma versión con la que se ejecutará. |
+| `<app>/runtime/models/asr/` | Coloca `model.bin`, `config.json`, `tokenizer.json` y `vocabulary.txt` del [modelo SYSTRAN faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small/tree/main). |
 
-1. En Windows x64, usa el compilador incluido en .NET Framework que indica `Build.ps1`.
-2. Ejecuta `Build.ps1` desde esa subcarpeta. Compila en el árbol local y exige herramientas y runtimes locales; estos no se incluyen en el repositorio.
-3. Para reconocimiento, prepara por separado Python y sus dependencias, y coloca el modelo CTranslate2 en `runtime/models/asr/`. Las versiones documentadas de referencia son Python 3.11.14, faster-whisper 1.2.1, CTranslate2 4.8.2, PyAV 18.1.0, NumPy 2.4.6 y ONNX Runtime 1.30.0; no hay lockfile ni se redistribuyen aquí. El script selecciona CPU con `int8`.
-4. FFmpeg/FFprobe, Python, paquetes y modelo son entradas externas: no los copies a una publicación, zip o portable sin comprobar las licencias, avisos y obligaciones de fuente de cada archivo exacto.
+En la instalación de referencia, Python era 3.11.14 y las versiones de CTranslate2, PyAV, NumPy y ONNX Runtime eran 4.8.2, 18.1.0, 2.4.6 y 1.30.0, respectivamente. Estas versiones documentan el entorno probado. Los modelos se leen de archivos locales y el reconocimiento selecciona CPU con `int8`.
 
-`Test.ps1` y `Test-Stability.ps1` generan sus muestras acústicas de prueba. `Test-Asr.ps1` requiere además una muestra de voz en español en `tests/fixtures/speech-es.wav`; no se incluye aquí. Usa solo audios cuya redistribución esté autorizada.
+## WinForms 0.35.0
 
-Los scripts locales de empaquetado de WinForms se excluyen deliberadamente de esta publicación fuente. No se publica ningún portable ni ejecutable.
+1. Prepara FFmpeg, FFprobe y Python 3.11 bajo `Wordline-WinForms-0.35.0/runtime/` siguiendo las rutas de arriba. Para voz, instala también el modelo y las dependencias de Python.
+2. Ejecuta `Build.ps1` desde `Wordline-WinForms-0.35.0`. Usa el compilador de .NET Framework de Windows y genera el ejecutable, las bibliotecas de Wordline y el módulo ASR.
+
+Las pruebas de voz requieren una muestra externa `tests/fixtures/speech-es.wav`. Para ejecutar las pruebas visuales de Avalonia se necesita una sesión de escritorio de Windows. Consulta el [README de Avalonia](Wordline-Avalonia-0.37.0-preview.1/README.md) para el comando y los datos de prueba.
+

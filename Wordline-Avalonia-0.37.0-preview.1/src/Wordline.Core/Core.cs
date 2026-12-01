@@ -109,3 +109,18 @@ namespace Wordline.Editing {
   public void Link(List<string> clips){Commit(p=>{if(clips.Count<2)throw new Exception("Selecciona dos o más clips con Ctrl+clic");p.Active.link_groups.RemoveAll(g=>g.clip_ids.Any(clips.Contains));p.Active.link_groups.Add(new LinkGroup{id=Store.Id(),clip_ids=clips.ToList()});});}
  }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

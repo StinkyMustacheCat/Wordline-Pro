@@ -17,3 +17,15 @@
 *.wordline
 *.wordline.bak
 *.wordline.autosave*
+*.zip
+*.7z
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.mp4
+*.mka
+*.onnx
+*.bin
+.env
+.env.*

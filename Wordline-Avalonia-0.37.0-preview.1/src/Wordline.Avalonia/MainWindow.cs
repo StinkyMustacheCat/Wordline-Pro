@@ -7,12 +7,13 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Wordline.Editing;
 using Wordline.Engine;
 
 namespace Wordline.Desktop;
 
-internal sealed class MainWindow : Window
+internal sealed partial class MainWindow : Window
 {
     private readonly EditingSession session;
     private readonly WaveformView wave = new();
@@ -28,14 +29,15 @@ internal sealed class MainWindow : Window
     private CancellationTokenSource? waveformWork;
     private bool busy;
     private bool closingApproved;
+    private bool previewPlayback;
 
     public MainWindow(EditingSession session)
     {
         this.session = session;
         Width = 1120;
-        Height = 680;
+        Height = 840;
         MinWidth = 710;
-        MinHeight = 415;
+        MinHeight = 590;
         Background = Brush.Parse("#141F28");
         Foreground = Brush.Parse("#E4EFF5");
         using (var icon = AssetLoader.Open(new Uri("avares://Wordline/Assets/Wordline.ico")))
@@ -63,7 +65,7 @@ internal sealed class MainWindow : Window
 
         var layout = new Grid
         {
-            RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto"),
+            RowDefinitions = new RowDefinitions("Auto,Auto,3*,Auto,8,2*,Auto"),
             Margin = new Thickness(18)
         };
         AddRow(layout, toolbar, 0);
@@ -76,13 +78,18 @@ internal sealed class MainWindow : Window
         };
         AddRow(layout, frame, 2);
         AddRow(layout, transport, 3);
-        AddRow(layout, status, 4);
+        var splitter = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+            Background = Brush.Parse("#2C4556"), Height = 5, HorizontalAlignment = HorizontalAlignment.Stretch };
+        Grid.SetRow(splitter, 4);
+        layout.Children.Add(splitter);
+        AddRow(layout, BuildVoiceWorkspace(), 5);
+        AddRow(layout, status, 6);
         Content = layout;
 
         wave.Changed += RefreshControls;
         timer.Tick += (_, _) => TickPlayback();
         Closing += OnClosing;
-        Closed += (_, _) => { StopPlayback(); waveformWork?.Cancel(); };
+        Closed += (_, _) => { StopPlayback(); waveformWork?.Cancel(); voiceWork?.Cancel(); };
         AddHandler(KeyDownEvent, OnKeyboard, RoutingStrategies.Tunnel);
         ApplyTimeline(true);
         status.Text = "Arrastra para seleccionar · Ctrl+rueda para ampliar · Espacio para escuchar";
@@ -112,12 +119,12 @@ internal sealed class MainWindow : Window
     {
         wave.SetTimeline(session.GetTimeline(), reset);
         projectName.Text = session.Name;
-        RefreshControls();
+        RefreshVoice();
     }
 
     private void RefreshControls()
     {
-        Title = "Wordline Pro · 0.36.0 Preview" + (session.HasChanges ? " *" : "");
+        Title = "Wordline Pro · 0.37.0 Preview 1" + (session.HasChanges ? " *" : "");
         clock.Text = WaveformView.FormatTime(wave.Playhead);
         interval.Text = wave.Selection is AudioRange selected && selected.End > selected.Start
             ? $"Selección   {WaveformView.FormatTime(selected.Start)}  a  {WaveformView.FormatTime(selected.End)}"
@@ -125,6 +132,7 @@ internal sealed class MainWindow : Window
         play.IsEnabled = !busy && session.Duration > 0;
         cut.IsEnabled = !busy && wave.Selection is AudioRange range && range.End - range.Start >= 1d / 48000;
         foreach (var button in fileActions) button.IsEnabled = !busy;
+        UpdateVoiceButtons();
     }
 
     private async Task NewProject()
@@ -212,10 +220,19 @@ internal sealed class MainWindow : Window
         try
         {
             var media = await Task.Run(() => EditingSession.PrepareImport(path, CancellationToken.None));
+            string? subtitleIssue = null;
+            try
+            {
+                var scan = await Task.Run(() => EditingSession.ScanEmbedded(media, CancellationToken.None));
+                var option = await PickEmbedded(scan);
+                if (option != null) await Task.Run(() => EditingSession.ReadEmbedded(media, option, CancellationToken.None));
+                else if (scan.Warnings.Count > 0) subtitleIssue = string.Join(" · ", scan.Warnings);
+            }
+            catch (Exception error) { subtitleIssue = error.Message; }
             session.InsertAudio(media, position);
             WaveformsChanged(false);
             wave.UpdatePlayhead(position);
-            status.Text = "Audio importado: " + Path.GetFileName(path);
+            status.Text = "Audio importado: " + Path.GetFileName(path) + (subtitleIssue != null ? " · Texto: " + subtitleIssue : "");
         }
         catch (Exception error) { status.Text = error.Message; }
         finally { busy = false; RefreshControls(); }
@@ -353,7 +370,14 @@ internal sealed class MainWindow : Window
 
         var range = wave.Selection is AudioRange selected && selected.End - selected.Start >= 1d / 48000
             ? selected : new AudioRange(wave.Playhead >= session.Duration ? 0 : wave.Playhead, session.Duration);
-        playback = session.Play(range);
+        BeginPlayback(session.Play(range), false);
+    }
+
+    private void BeginPlayback(AudioPlayback next, bool preview)
+    {
+        StopPlayback();
+        playback = next;
+        previewPlayback = preview;
         play.Content = "Ⅱ  Pausar";
         timer.Start();
         status.Text = "Reproduciendo";
@@ -362,8 +386,11 @@ internal sealed class MainWindow : Window
     private void TickPlayback()
     {
         if (playback is null) return;
-        wave.UpdatePlayhead(playback.PositionSeconds);
-        clock.Text = WaveformView.FormatTime(wave.Playhead);
+        if (!previewPlayback)
+        {
+            wave.UpdatePlayhead(playback.PositionSeconds);
+            clock.Text = WaveformView.FormatTime(wave.Playhead);
+        }
         if (!playback.IsFinished) return;
         status.Text = playback.Error ?? "Reproducción terminada";
         StopPlayback();
@@ -381,6 +408,15 @@ internal sealed class MainWindow : Window
     {
         try
         {
+            var source = e.Source as Control;
+            bool textSegmentHasFocus = source == segments || source?.FindAncestorOfType<ListBox>() == segments;
+            if (textSegmentHasFocus && e.Key is Key.F2 or Key.Delete)
+            {
+                e.Handled = true;
+                if (e.Key == Key.F2) await EditSelectedText(); else RemoveSelectedText();
+                return;
+            }
+            if (source is TextBox && e.Key == Key.Delete) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
                 switch (e.Key)
@@ -388,6 +424,7 @@ internal sealed class MainWindow : Window
                     case Key.O: await PickProject(); break;
                     case Key.S: await Save(e.KeyModifiers.HasFlag(KeyModifiers.Shift)); break;
                     case Key.Z: EditHistory(e.KeyModifiers.HasFlag(KeyModifiers.Shift)); break;
+                    case Key.F: await OpenFinder(); break;
                     default: return;
                 }
             }

@@ -1,10 +1,10 @@
 # Wordline Pro 0.35.0 — fuentes
 
-Esta carpeta contiene fuentes, iconos y documentación. La publicación pública no incluye ejecutables, DLL compiladas, runtimes, modelos ni grabaciones. El código y los iconos originales están cubiertos por la licencia MIT del repositorio; las dependencias conservan sus licencias propias.
+Esta carpeta contiene fuentes, iconos y documentación. La publicación pública no incluye ejecutables, DLL compiladas, runtimes, modelos ni grabaciones. El código y los iconos originales están cubiertos por la [licencia GPL v3](../LICENSE) de esta publicación; las dependencias conservan sus licencias propias.
 
 ## Compilación y uso local
 
-Compila con `Build.ps1` después de preparar las dependencias externas descritas en `COMPILACION.md`. El ejecutable y las DLL se generan localmente; no están incluidos en el repositorio. Mantén los archivos compilados y la carpeta `runtime` en la misma ubicación al ejecutar una compilación local.
+Compila con `Build.ps1` después de preparar las dependencias externas descritas en [COMPILACION.md](../COMPILACION.md). El ejecutable y las DLL se generan localmente; no están incluidos en el repositorio. Mantén los archivos compilados y la carpeta `runtime` en la misma ubicación al ejecutar una compilación local.
 
 Wordline importa audio WAV/MP3/M4A y otros formatos admitidos por FFmpeg. La edición se hace sobre una sola forma de onda continua: arrastra para seleccionar y pulsa Supr para eliminar y juntar el audio posterior. Ctrl+C/X/V copia, corta y pega; Ctrl+rueda amplía el tiempo y Mayús+rueda los picos. Espacio reproduce o pausa. Grabar crea una toma conservada como WAV en `Recordings`. Los originales no se modifican.
 

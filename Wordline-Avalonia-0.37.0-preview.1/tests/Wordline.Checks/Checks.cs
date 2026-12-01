@@ -19,7 +19,9 @@ internal static class Checks
         string work = Path.GetFullPath(args[2]);
         Directory.CreateDirectory(work);
         var expected = CheckEngine(sample, work);
-        if (args.Length > 3) return CheckWindow(sample, work, expected, args[3] == "software");
+        string? voice = args.Length > 4 ? Path.GetFullPath(args[4]) : null;
+        string? voiceProject = voice == null ? null : CheckVoiceEditing(voice, work);
+        if (args.Length > 3) return CheckWindow(sample, work, expected, args[3] == "software", voiceProject);
         return 0;
     }
 
@@ -69,13 +71,44 @@ internal static class Checks
         return (duration - 1, wordEnd - 48000, marker - 48000);
     }
 
-    private static int CheckWindow(string sample, string work, (double Duration, long WordEnd, long Marker) expected, bool software)
+    private static string CheckVoiceEditing(string fixture, string work)
+    {
+        var session = new EditingSession();
+        session.InsertAudio(EditingSession.PrepareImport(fixture, CancellationToken.None), 0);
+        string clean = Path.Combine(work, "voz-sin-analizar.wordline");
+        session.Save(clean);
+        session.AnalyzeAsync(null, "es", CancellationToken.None).GetAwaiter().GetResult();
+        var words = session.GetTranscript().words;
+        Require(words.Count >= 5 && words.All(w => w.start < w.end), "CPU transcribe voz en español con tiempos");
+        var first = words.First();
+        session.CorrectText(first.id, "verificación");
+        session.AnalyzeAsync(new AudioRange(0, Math.Min(session.Duration, 2)), "es", CancellationToken.None).GetAwaiter().GetResult();
+        Require(session.GetTranscript().words.Any(w => w.id == first.id && w.text == "verificación"), "reanálisis conserva una corrección manual");
+        var hit = session.CreateSearchIndex().Search("VERIFICACION").Single();
+        Require(session.FindInMontage(hit)?.Start == first.start / 48000d, "WordFinder encuentra la corrección y su tiempo");
+        double duration = session.Duration;
+        session.RemoveText(first.id);
+        Require(session.Duration == duration && !session.GetTranscript().words.Any(w => w.id == first.id), "eliminar texto conserva toda la pista de audio");
+        session.Undo();
+        var srt = Path.Combine(work, "cuñas.srt");
+        File.WriteAllText(srt, "1\n00:00:00,100 --> 00:00:00,800\neh\n\n");
+        session.ImportTranscript(srt);
+        Require(!TranscriptStore.HasWordTiming(session.GetTranscript()), "importar SRT conserva precisión por bloques");
+        var draft = session.FindCleanupAsync(CancellationToken.None).GetAwaiter().GetResult();
+        var filler = draft.Suggestions.Single(x => x.Kind == "Muletilla");
+        Require(session.ApplyCleanup(draft, [filler]) == 1 && Near(session.Duration, duration - .7), "la limpieza corta la propuesta seleccionada");
+        session.Undo();
+        Require(Near(session.Duration, duration), "deshacer restaura la limpieza como un lote");
+        return clean;
+    }
+
+    private static int CheckWindow(string sample, string work, (double Duration, long WordEnd, long Marker) expected, bool software, string? voiceProject)
     {
         Program.Build(software).SetupWithoutStarting();
         var session = new EditingSession();
         var window = new MainWindow(session);
         string mode = software ? "software" : "auto";
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(110));
         int result = 1;
         window.Opened += async (_, _) =>
         {
@@ -106,6 +139,19 @@ internal static class Checks
                 for (int i = 0; i < 110 && !label.Any(x => x.Text == "Reproducción terminada"); i++) await Task.Delay(50);
                 Require(label.Any(x => x.Text == "Reproducción terminada"), "reproducción de selección en salida Windows: " + mode +
                     " (" + string.Join(", ", label.Select(x => x.Text)) + ")");
+                if (voiceProject != null)
+                {
+                    await window.OpenPath(voiceProject);
+                    await window.Analyze(false);
+                    var list = window.GetVisualDescendants().OfType<ListBox>().FirstOrDefault(box => box.ItemCount >= 5);
+                    Require(list != null, "Avalonia presenta los segmentos del análisis real por CPU: " + mode);
+                    string voiceCopy = Path.Combine(work, "voz-analizada.wordline");
+                    await window.SavePath(voiceCopy);
+                    Require(TranscriptStore.Read(Store.Load(voiceCopy)).words.Count >= 5, "la ventana guarda los nuevos segmentos");
+                    using var image = new RenderTargetBitmap(new PixelSize((int)window.ClientSize.Width, (int)window.ClientSize.Height));
+                    image.Render(window);
+                    image.Save(Path.Combine(work, "voz-" + mode + ".png"));
+                }
                 result = 0;
             }
             catch (Exception error) { Console.Error.WriteLine(error); }

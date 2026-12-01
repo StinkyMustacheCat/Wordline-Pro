@@ -1,16 +1,17 @@
 # Wordline Pro
 
-Este repositorio publica únicamente el código fuente y la documentación de dos versiones de Wordline Pro. No incluye ejecutables, bibliotecas compiladas, runtimes, modelos de voz, grabaciones ni paquetes portables.
+Wordline es un editor local de audio y transcripción para Windows x64. Esta publicación reúne el código fuente de dos versiones.
 
 | Carpeta | Contenido |
 | --- | --- |
-| `Wordline-WinForms-0.35.0` | Cliente WinForms, núcleo, motor de audio, código Python de reconocimiento, pruebas, iconos y documentación. |
-| `Wordline-Avalonia-0.36.0` | Cliente Avalonia y bibliotecas `Wordline.Engine`, `Wordline.Core` y `Wordline.Media`. Incluye pruebas del motor y de la ventana. |
+| [WinForms 0.35.0](Wordline-WinForms-0.35.0/) | Cliente original, núcleo de edición, audio, transcripción y pruebas. |
+| [Avalonia 0.37.0 Preview 1](Wordline-Avalonia-0.37.0-preview.1/) | Cliente Avalonia, motor reutilizable `Wordline.Engine`, bibliotecas `Wordline.Core` y `Wordline.Media`, reconocimiento local por CPU y pruebas. |
 
-WinForms y Avalonia son dos puntos de la migración. WinForms usa .NET Framework y su copia del núcleo. Avalonia usa .NET 8 y llama a `Wordline.Engine`. Se conservan las dos implementaciones para poder reconstruir cada versión. El reconocimiento de voz de WinForms está en `src/ASR/wordline_asr.py`. Avalonia 0.36.0 cubre edición básica y reproducción.
+Avalonia conserva la edición básica de audio y añade análisis y reanálisis, edición de segmentos, revisiones, búsqueda y limpieza asistida. La grabación, el gadget, los efectos y las exportaciones siguen en WinForms mientras se completa la paridad.
 
-Consulta [COMPILACION.md](COMPILACION.md) para compilar localmente. FFmpeg, Python y los modelos se obtienen y configuran por separado; no se incluyen en el repositorio ni se copian a sus compilaciones. Avalonia se restaura desde NuGet y sus ensamblados de terceros solo aparecen en resultados locales de compilación.
+[Compilación local](COMPILACION.md) · [Licencia GPL v3](LICENSE) · [Avisos y dependencias de terceros](THIRD_PARTY_NOTICES.md)
 
-El código y los iconos originales de Wordline están bajo MIT; consulta [LICENSE](LICENSE). Las dependencias externas conservan sus propias licencias y condiciones, resumidas en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Esa licencia no cubre paquetes, runtimes, modelos ni otros materiales de terceros.
+Copyright © 2026 StinkyMustacheCat. El código y los iconos originales de esta publicación se ofrecen bajo la GNU General Public License, versión 3 exclusivamente (`GPL-3.0-only`). Los avisos de versiones previas se conservan en [notices](notices/).
 
-`SHA256-FUENTES.csv` registra las huellas SHA-256 de los archivos del repositorio, excepto el propio manifiesto.
+La publicación contiene fuentes, iconos y documentación. Las dependencias de ejecución se obtienen por separado. `SHA256-FUENTES.csv` permite comprobar el contenido de esta carpeta.
+

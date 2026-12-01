@@ -9,3 +9,4 @@
 *.csv text eol=lf
 *.cmd text eol=crlf
 *.ico binary
+LICENSE text eol=lf

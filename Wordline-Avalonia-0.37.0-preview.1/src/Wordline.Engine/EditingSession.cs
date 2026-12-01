@@ -8,7 +8,7 @@ public sealed record TimelineClip(double Start, double End, double SourceStart, 
 public sealed record TimelineView(double Duration, IReadOnlyList<TimelineClip> Clips);
 
 /// <summary>Project operations for desktop, command line and future automation hosts.</summary>
-public sealed class EditingSession
+public sealed partial class EditingSession
 {
     private readonly Editor editor = new();
     private int savedRevision;

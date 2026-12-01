@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Wordline.Editing;
 using Wordline.Engine;
 
 namespace Wordline.Desktop;
@@ -15,6 +16,9 @@ internal sealed class WaveformView : Control
     private static readonly IBrush PeakBrush = Brush.Parse("#88C5EB");
     private static readonly IBrush LabelBrush = Brush.Parse("#AFC8D7");
     private static readonly IBrush SelectionBrush = Brush.Parse("#475EBAF1");
+    private static readonly IBrush TextBandBrush = Brush.Parse("#16232C");
+    private static readonly IBrush TextBlockBrush = Brush.Parse("#263D4B");
+    private static readonly IBrush CheckedTextBrush = Brush.Parse("#795835");
     private static readonly Pen CursorPen = new(Brush.Parse("#F3CA79"), 1);
     private static readonly Pen GridPen = new(GridBrush, 1);
 
@@ -29,12 +33,30 @@ internal sealed class WaveformView : Control
     private AudioRange? selection;
     private StreamGeometry? waveformGeometry;
     private Size lastWaveformSize;
+    private IReadOnlyList<TranscriptWord> words = [];
+    private string? activeSegment;
+    private const double RulerHeight = 29;
+    private const double TextHeight = 24;
 
     public WaveformView() { Focusable = true; ClipToBounds = true; }
     public event Action? Changed;
+    public event Action<string, bool>? SegmentPressed;
     public double Playhead => playhead;
     public AudioRange? Selection => selection;
     public bool HasSource(string id) => peaks.ContainsKey(id);
+
+    public void SetTranscript(IReadOnlyList<TranscriptWord> transcript, string? selected)
+    {
+        if ((words.Count == 0) != (transcript.Count == 0)) waveformGeometry = null;
+        words = transcript;
+        HighlightSegment(selected);
+    }
+
+    public void HighlightSegment(string? id)
+    {
+        activeSegment = id;
+        InvalidateVisual();
+    }
 
     private double VisibleDuration => span > 0 ? span : Math.Max(.001, timeline.Duration);
     private double X(double time) => (time - viewStart) * Bounds.Width / VisibleDuration;
@@ -107,6 +129,12 @@ internal sealed class WaveformView : Control
         base.OnPointerPressed(e);
         var point = e.GetCurrentPoint(this);
         if (!point.Properties.IsLeftButtonPressed || timeline.Duration <= 0 || dragPointer != null) return;
+        if (words.Count > 0 && point.Position.Y >= RulerHeight && point.Position.Y < RulerHeight + TextHeight)
+        {
+            double sample = TimeAt(point.Position.X) * 48000;
+            var item = words.FirstOrDefault(word => word.start <= sample && word.end > sample);
+            if (item != null) { SegmentPressed?.Invoke(item.id, e.ClickCount == 2); e.Handled = true; return; }
+        }
         Focus();
         press = point.Position;
         anchor = TimeAt(point.Position.X);
@@ -182,9 +210,9 @@ internal sealed class WaveformView : Control
         base.Render(dc);
         double width = Bounds.Width, height = Bounds.Height;
         if (width < 1 || height < 34) return;
-        const double ruler = 29;
+        double ruler = RulerHeight + (words.Count == 0 ? 0 : TextHeight);
         dc.FillRectangle(BackgroundBrush, new Rect(0, 0, width, height));
-        dc.FillRectangle(RulerBrush, new Rect(0, 0, width, ruler));
+        dc.FillRectangle(RulerBrush, new Rect(0, 0, width, RulerHeight));
         if (timeline.Duration <= 0)
         {
             DrawLabel(dc, "Importa un audio o abre un proyecto .wordline", 20, ruler + 24);
@@ -197,6 +225,24 @@ internal sealed class WaveformView : Control
             double x = X(tick);
             dc.DrawLine(GridPen, new Point(x, 18), new Point(x, height));
             DrawLabel(dc, FormatTime(tick, step < 1), x + 4, 6);
+        }
+
+        if (words.Count > 0)
+        {
+            dc.FillRectangle(TextBandBrush, new Rect(0, RulerHeight, width, TextHeight));
+            foreach (var word in words)
+            {
+                double rawLeft = X(word.start / 48000d), rawRight = X(word.end / 48000d);
+                if (rawRight <= 0) continue;
+                if (rawLeft >= width) break;
+                double left = Math.Max(0, rawLeft), right = Math.Min(width, rawRight);
+                if (right <= left) continue;
+                var box = new Rect(left, RulerHeight + 2, right - left, TextHeight - 4);
+                dc.FillRectangle(word.timing_uncertain ? CheckedTextBrush : TextBlockBrush, box);
+                if (word.id == activeSegment) dc.DrawRectangle(null, new Pen(LabelBrush, 1), box);
+                if (box.Width > 14)
+                    using (dc.PushClip(box)) DrawLabel(dc, word.text, left + 3, RulerHeight + 4);
+            }
         }
 
         double middle = (height + ruler) / 2, amplitude = (height - ruler) * .47;

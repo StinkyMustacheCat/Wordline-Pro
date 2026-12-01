@@ -1,32 +1,16 @@
-# Third-party components
+# Avisos y dependencias de terceros
 
-This repository contains source code only. It does not contain FFmpeg or
-FFprobe executables, Python runtimes or packages, model weights, compiled
-NuGet packages, .NET runtime files, or sample recordings. The MIT license in
-`LICENSE` applies to Wordline's own source and original icons only; it does
-not replace the terms for third-party components.
+La licencia [GPL v3 de Wordline](LICENSE) cubre el código y los iconos originales de esta edición. Se conserva el [aviso MIT histórico](notices/Wordline-MIT-earlier.txt) para el material procedente de la edición anterior. Los permisos otorgados para esa edición siguen sujetos a sus términos originales.
 
-The following inventory is based on project references and build notes in
-this source snapshot. It is not a complete bill of materials: there is no
-NuGet lock file, Python dependency lock file, or copy of the external runtime
-files here. Exact transitive dependencies and the terms of any locally
-obtained binary must be checked before redistributing a compiled application.
+| Componente obtenido por separado | Licencia o referencia |
+| --- | --- |
+| Avalonia Desktop y Fluent 11.2.5 | MIT. [Aviso de Avalonia](https://github.com/AvaloniaUI/Avalonia/blob/11.2.5/licence.md) |
+| .NET 8 | Consulta las [licencias y avisos de .NET](https://github.com/dotnet/core/blob/main/license-information.md) para los componentes concretos. La compilación de Avalonia usa .NET instalado. |
+| Python 3.11 | Licencia de la Python Software Foundation y avisos de componentes incorporados. [Avisos de Python](https://docs.python.org/3.11/license.html) |
+| faster-whisper y CTranslate2 | MIT. [faster-whisper](https://github.com/SYSTRAN/faster-whisper/blob/master/LICENSE) · [CTranslate2](https://github.com/OpenNMT/CTranslate2/blob/master/LICENSE) |
+| Whisper Small convertido por SYSTRAN | MIT, según su [ficha de modelo](https://huggingface.co/Systran/faster-whisper-small). El `model.bin` usado como referencia coincidió con SHA-256 `3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671`. |
+| PyAV, NumPy y ONNX Runtime | PyAV: BSD-3-Clause. NumPy: BSD-3-Clause y licencias adicionales por componente. ONNX Runtime: MIT. Revisa también los avisos de las bibliotecas nativas de los paquetes que instales. [PyAV](https://github.com/PyAV-Org/PyAV) · [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt) · [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) |
+| FFmpeg y FFprobe | La licencia depende de la compilación. Los binarios Gyan 9.0.1 Essentials de la instalación de referencia declaran GPL-3.0-or-later al ejecutar `-L`. [Licencia de FFmpeg](https://ffmpeg.org/legal.html) |
 
-| Component | Version/evidence in this repository | License/status |
-| --- | --- | --- |
-| Avalonia Desktop and Avalonia Themes Fluent | 11.2.5, pinned in `Wordline.Avalonia.csproj` | Avalonia is identified as MIT-licensed. NuGet transitive packages are not locked or exhaustively inventoried here. |
-| Python | 3.11.14, recorded in `COMPILACION.md` as a reference environment | Python Software Foundation License; no Python runtime is included. |
-| faster-whisper | 1.2.1, recorded in `COMPILACION.md` as a reference environment | MIT; package is not included. |
-| CTranslate2 | 4.8.2, recorded in `COMPILACION.md` as a reference environment | MIT; package is not included. |
-| PyAV | 18.1.0, recorded in `COMPILACION.md` as a reference environment | BSD 3-Clause; package is not included. |
-| NumPy | 2.4.6, recorded in `COMPILACION.md` as a reference environment | Licensing can vary among included components; no package or component-level notices are included here. |
-| ONNX Runtime | 1.30.0, recorded in `COMPILACION.md` as a reference environment | MIT; package is not included. |
-| Whisper Small model | Model is a separately supplied runtime input; no model file or verifiable hash is in this repository | The local copy was reported as MIT-licensed, but its exact artifact and license are not verifiable from this source snapshot. |
-| FFmpeg and FFprobe | `COMPILACION.md` refers to Gyan FFmpeg `9.0.1-essentials_build` as a local build input | No executable, hash, corresponding source, or build configuration is included. The exact license and any source-offer requirements cannot be verified here. Do not redistribute an externally obtained build based only on this note. |
-| .NET 8 runtime | Target/build environment for Avalonia; `Build.ps1` publishes framework-dependent output | Not bundled by this repository's build script. Terms for a runtime separately installed or redistributed by a user are outside this source-only package. |
+Este inventario describe las dependencias principales de la publicación de fuentes. Una distribución binaria necesitaría inventariar los archivos y versiones exactos, incluir sus avisos de terceros y cumplir las condiciones aplicables, como proporcionar acceso al código fuente correspondiente de FFmpeg si se redistribuye esa compilación GPL. Aquí se distribuyen únicamente nuestras fuentes, iconos y documentación.
 
-Version numbers for the Python environment above are documentation of a
-reference installation, not dependency locks or proof that a particular
-binary was used. Users who obtain these components separately remain
-responsible for retaining their license texts and complying with the terms
-applicable to the exact artifacts they use or distribute.
