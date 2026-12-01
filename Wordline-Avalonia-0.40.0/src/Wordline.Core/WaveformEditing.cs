@@ -135,6 +135,16 @@ namespace Wordline.Editing {
    return fragment;
   }
 
+  public static void ApplyJoin(Editor editor,long cutFrom,long cutUntil,int samples,JoinSide side,JoinCurve curve){
+   if(cutFrom<=0||cutUntil<cutFrom||cutUntil>=Sample(editor.Project.Active.Length))throw new ArgumentOutOfRangeException(nameof(cutFrom));
+   editor.Commit(project=>{
+    Editable(project);
+    if(cutUntil>cutFrom){DeleteInProject(project,cutFrom,cutUntil);JoinTransitions.Prune(project);}
+    JoinTransitions.Set(project,cutFrom,samples,side,curve);
+    if(samples>0){long start=side==JoinSide.Before?cutFrom-samples:cutFrom;TranscriptStore.MarkJoinTiming(project,start,start+samples);}
+   });
+  }
+
   public static bool DeleteRange(Editor editor,double start,double end){
    if(editor==null||editor.Project==null||editor.Project.Active==null)return false;
    long length=Sample(editor.Project.Active.Length);

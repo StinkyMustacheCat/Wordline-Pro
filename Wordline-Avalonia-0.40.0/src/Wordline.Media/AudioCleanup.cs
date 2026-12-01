@@ -6,21 +6,23 @@ using System.Threading;
 
 namespace Wordline.Editing {
  public static class AudioCleanup {
-  public static List<CleanupSuggestion> Silence(Project project,TranscriptData transcript,CancellationToken token){
-   var result=new List<CleanupSuggestion>();double duration=project.Active.Length;if(duration<.8)return result;
+  public static List<CleanupSuggestion> Silence(Project project,TranscriptData transcript,CancellationToken token,out IReadOnlyList<double> levels){
+   var result=new List<CleanupSuggestion>();double duration=project.Active.Length;
+   var measured = new List<double>();levels=measured;
+   if(duration<.8)return result;
    AudioMedia.Verify(project,token);
-   var levels=new List<double>();double sum=0;int frames=0,carry=0;var buffer=new byte[32768];
+   double sum=0;int frames=0,carry=0;var buffer=new byte[32768];
    using(var process=AudioRender.StartStream(project,0,duration)){
     string error="";process.ErrorDataReceived+=(s,e)=>{if(e.Data!=null)error+=e.Data+"\n";};process.BeginErrorReadLine();
     using(token.Register(()=>{try{if(!process.HasExited)process.Kill();}catch{}})){
      int read;var pending=new byte[4];
      while((read=process.StandardOutput.BaseStream.Read(buffer,0,buffer.Length))>0){
       token.ThrowIfCancellationRequested();int index=0;
-      if(carry>0){while(carry<4&&index<read)pending[carry++]=buffer[index++];if(carry==4){Accumulate(pending,0,ref sum,ref frames,levels);carry=0;}}
-      for(;index+3<read;index+=4)Accumulate(buffer,index,ref sum,ref frames,levels);
+      if(carry>0){while(carry<4&&index<read)pending[carry++]=buffer[index++];if(carry==4){Accumulate(pending,0,ref sum,ref frames,measured);carry=0;}}
+      for(;index+3<read;index+=4)Accumulate(buffer,index,ref sum,ref frames,measured);
       while(index<read)pending[carry++]=buffer[index++];
      }
-     if(frames>0)levels.Add(Math.Sqrt(sum/frames));
+     if(frames>0)measured.Add(Math.Sqrt(sum/frames));
      process.WaitForExit();token.ThrowIfCancellationRequested();if(process.ExitCode!=0)throw new Exception("No se pudo analizar el silencio: "+error);
     }
    }

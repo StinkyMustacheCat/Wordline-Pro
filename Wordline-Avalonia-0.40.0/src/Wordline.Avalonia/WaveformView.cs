@@ -21,6 +21,8 @@ internal sealed class WaveformView : Control
     private static readonly IBrush CheckedTextBrush = Brush.Parse("#795835");
     private static readonly Pen CursorPen = new(Brush.Parse("#F3CA79"), 1);
     private static readonly Pen GridPen = new(GridBrush, 1);
+    private static readonly IBrush CleanupBrush = Brush.Parse("#E6A357");
+    private static readonly Pen CleanupPen = new(CleanupBrush, 1.5);
 
     private readonly Dictionary<string, float[][]> peaks = new();
     private TimelineView timeline = new(0, []);
@@ -35,6 +37,8 @@ internal sealed class WaveformView : Control
     private Size lastWaveformSize;
     private IReadOnlyList<TranscriptWord> words = [];
     private string? activeSegment;
+    private IReadOnlyList<double> joins = [];
+    private IReadOnlyList<double> cleanupMarkers = [];
     private const double RulerHeight = 29;
     private const double TextHeight = 24;
 
@@ -44,6 +48,18 @@ internal sealed class WaveformView : Control
     public double Playhead => playhead;
     public AudioRange? Selection => selection;
     public bool HasSource(string id) => peaks.ContainsKey(id);
+
+    public void SetJoinPositions(IReadOnlyList<double> positions)
+    {
+        joins = positions;
+        InvalidateVisual();
+    }
+
+    public void SetCleanupMarkers(IReadOnlyList<double> positions)
+    {
+        cleanupMarkers = positions;
+        InvalidateVisual();
+    }
 
     public void SetTranscript(IReadOnlyList<TranscriptWord> transcript, string? selected)
     {
@@ -258,6 +274,19 @@ internal sealed class WaveformView : Control
         {
             double left = Math.Clamp(X(range.Start), 0, width), right = Math.Clamp(X(range.End), 0, width);
             if (right > left) dc.FillRectangle(SelectionBrush, new Rect(left, ruler, right - left, height - ruler));
+        }
+        foreach (double join in joins)
+        {
+            double x = X(join);
+            if (x >= 0 && x <= width)
+                dc.FillRectangle(Brush.Parse("#63C7BC"), new Rect(x - 3, ruler + 4, 6, 12));
+        }
+        foreach (double marker in cleanupMarkers)
+        {
+            double x = Math.Clamp(X(marker), 1, Math.Max(1, width - 1));
+            if (marker < viewStart || marker > viewStart + VisibleDuration) continue;
+            dc.DrawLine(CleanupPen, new Point(x, ruler), new Point(x, height));
+            dc.FillRectangle(CleanupBrush, new Rect(x - 3, ruler, 6, 8));
         }
         double cursor = X(playhead);
         if (cursor >= 0 && cursor <= width)

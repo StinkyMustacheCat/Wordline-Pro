@@ -5,7 +5,7 @@ La licencia [GPL v3 de Wordline](LICENSE) cubre el código y los iconos original
 | Componente obtenido por separado | Licencia o referencia |
 | --- | --- |
 | Avalonia Desktop y Fluent 11.2.5 | MIT. [Aviso de Avalonia](https://github.com/AvaloniaUI/Avalonia/blob/11.2.5/licence.md) |
-| .NET 8 | Consulta las [licencias y avisos de .NET](https://github.com/dotnet/core/blob/main/license-information.md) para los componentes concretos. La compilación de Avalonia usa .NET instalado. |
+| .NET 8 | Consulta las [licencias y avisos de .NET](https://github.com/dotnet/core/blob/main/license-information.md) para los componentes concretos. El script de Avalonia usa .NET instalado por defecto y ofrece una salida autocontenida. |
 | Python 3.11 | Licencia de la Python Software Foundation y avisos de componentes incorporados. [Avisos de Python](https://docs.python.org/3.11/license.html) |
 | faster-whisper y CTranslate2 | MIT. [faster-whisper](https://github.com/SYSTRAN/faster-whisper/blob/master/LICENSE) · [CTranslate2](https://github.com/OpenNMT/CTranslate2/blob/master/LICENSE) |
 | Whisper Small convertido por SYSTRAN | MIT, según su [ficha de modelo](https://huggingface.co/Systran/faster-whisper-small). El `model.bin` usado como referencia coincidió con SHA-256 `3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671`. |

@@ -51,11 +51,14 @@ internal sealed partial class MainWindow : Window
             MakeButton("Importar audio…", PickAudio)
         ];
         foreach (var button in fileActions) toolbar.Children.Add(button);
+        exportWaveButton = MakeButton("Exportar WAV…", ExportSmartJoinWave);
+        toolbar.Children.Add(exportWaveButton);
 
         play = MakeButton("▶  Reproducir", () => RunSync(TogglePlayback));
         cut = MakeButton("Eliminar tramo", () => RunSync(CutSelection));
+        joinButton = MakeButton("Smart Join…", OpenJoin);
         var transport = new WrapPanel();
-        foreach (var button in new[] { play, MakeButton("Detener", () => RunSync(StopPlayback)), cut,
+        foreach (var button in new[] { play, MakeButton("Detener", () => RunSync(StopPlayback)), cut, joinButton,
                      MakeButton("Deshacer", () => RunSync(() => EditHistory(false))),
                      MakeButton("Rehacer", () => RunSync(() => EditHistory(true))),
                      MakeButton("Ajustar vista", () => RunSync(wave.Fit)) })
@@ -118,19 +121,21 @@ internal sealed partial class MainWindow : Window
     private void ApplyTimeline(bool reset)
     {
         wave.SetTimeline(session.GetTimeline(), reset);
+        wave.SetJoinPositions(session.GetJoinPositions());
         projectName.Text = session.Name;
         RefreshVoice();
     }
 
     private void RefreshControls()
     {
-        Title = "Wordline Pro · 0.37.0 Preview 1" + (session.HasChanges ? " *" : "");
+        Title = "Wordline Pro · 0.40.0" + (session.HasChanges ? " *" : "");
         clock.Text = WaveformView.FormatTime(wave.Playhead);
         interval.Text = wave.Selection is AudioRange selected && selected.End > selected.Start
             ? $"Selección   {WaveformView.FormatTime(selected.Start)}  a  {WaveformView.FormatTime(selected.End)}"
             : $"Pista de audio   {WaveformView.FormatTime(session.Duration)}";
         play.IsEnabled = !busy && session.Duration > 0;
         cut.IsEnabled = !busy && wave.Selection is AudioRange range && range.End - range.Start >= 1d / 48000;
+        joinButton.IsEnabled = exportWaveButton.IsEnabled = !busy && session.Duration > 0;
         foreach (var button in fileActions) button.IsEnabled = !busy;
         UpdateVoiceButtons();
     }
@@ -392,8 +397,10 @@ internal sealed partial class MainWindow : Window
             clock.Text = WaveformView.FormatTime(wave.Playhead);
         }
         if (!playback.IsFinished) return;
-        status.Text = playback.Error ?? "Reproducción terminada";
+        string? error = playback.Error;
+        status.Text = error ?? "Reproducción terminada";
         StopPlayback();
+        if (error != null) joinAuditionError?.Invoke(error);
     }
 
     private void StopPlayback()

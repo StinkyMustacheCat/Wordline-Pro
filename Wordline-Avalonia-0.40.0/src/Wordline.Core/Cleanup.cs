@@ -25,7 +25,7 @@ namespace Wordline.Editing {
   }
   public static List<CleanupSuggestion> SelectNonOverlapping(IEnumerable<CleanupSuggestion> proposed,double duration){
    var chosen=proposed.OrderByDescending(x=>x.Start).ToList();double next=duration+1;
-   foreach(var item in chosen){if(item.Start<0||item.End<=item.Start||item.End>duration||item.End>next)throw new Exception("Hay sugerencias superpuestas o fuera del audio.");next=item.Start;}
+   foreach(var item in chosen){if(!double.IsFinite(item.Start)||!double.IsFinite(item.End)||item.Start<0||Math.Round(item.End*48000)<=Math.Round(item.Start*48000)||item.End>duration||item.End>next)throw new Exception("Hay sugerencias superpuestas, vacías o fuera del audio.");next=item.Start;}
    return chosen;
   }
  }

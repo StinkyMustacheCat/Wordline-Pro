@@ -15,6 +15,25 @@ internal static class Checks
     {
         if (args.Length < 3) throw new ArgumentException("Raíz del runtime, proyecto 0.35 y carpeta de pruebas.");
         EditingSession.ConfigureRuntime(args[0]);
+        if (args[1] == "--takes")
+        {
+            Directory.CreateDirectory(args[2]);
+            var project = TakeChecks.Run(args[2]);
+            return args.Length > 3 ? TakeChecks.Window(project) : 0;
+        }
+        if (args[1] == "--parallel")
+        {
+            Directory.CreateDirectory(args[2]);
+            string project = ParallelChecks.Run(args[2]);
+            return args.Length > 3 ? ParallelChecks.Window(project) : 0;
+        }
+        if (args[1] == "--join")
+        {
+            Directory.CreateDirectory(args[2]);
+            JoinChecks.Run(args[2]);
+            if (args.Length > 3) return JoinChecks.Window(args[2]);
+            return 0;
+        }
         string sample = Path.GetFullPath(args[1]);
         string work = Path.GetFullPath(args[2]);
         Directory.CreateDirectory(work);

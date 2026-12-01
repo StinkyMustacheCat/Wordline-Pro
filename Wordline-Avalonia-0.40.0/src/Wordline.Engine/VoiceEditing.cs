@@ -2,7 +2,8 @@ using Wordline.Editing;
 
 namespace Wordline.Engine;
 
-public sealed record CleanupDraft(string ProjectId, int Revision, IReadOnlyList<CleanupSuggestion> Suggestions);
+public sealed record CleanupDraft(string ProjectId, int Revision, IReadOnlyList<CleanupSuggestion> Suggestions,
+    IReadOnlyList<TakeGroup> Groups, IReadOnlyList<UntranscribedVoice> Voice);
 
 public sealed partial class EditingSession
 {
@@ -50,18 +51,50 @@ public sealed partial class EditingSession
         {
             var transcript = TranscriptStore.Read(snapshot);
             var suggestions = CleanupPlanner.TextSuggestions(transcript);
-            suggestions.AddRange(AudioCleanup.Silence(snapshot, transcript, token));
+            suggestions.AddRange(AudioCleanup.Silence(snapshot, transcript, token, out var levels));
+            var voice = TakeReview.FindUntranscribed(transcript, snapshot.Active.Length, token);
+            var groups = TakeReview.FindTakes(transcript, ReadScript(snapshot), snapshot.Active.Length, levels, token);
             token.ThrowIfCancellationRequested();
-            return new CleanupDraft(snapshot.id, snapshot.revision, suggestions.OrderBy(item => item.Start).ToArray());
+            return new CleanupDraft(snapshot.id, snapshot.revision, suggestions.OrderBy(item => item.Start).ToArray(), groups, voice);
         }, token);
     }
 
-    public int ApplyCleanup(CleanupDraft draft, IEnumerable<CleanupSuggestion> chosen)
+    public int ApplyCleanup(CleanupDraft draft, IEnumerable<CleanupSuggestion> chosen, IEnumerable<AudioRange>? kept = null)
     {
         var snapshot = editor.Project;
         if (draft.ProjectId != snapshot.id || draft.Revision != snapshot.revision)
             throw new InvalidOperationException("El proyecto cambió. Vuelve a buscar sugerencias.");
-        return WaveformEditing.DeleteAssisted(editor, chosen);
+        var cuts = CleanupPlanner.SelectNonOverlapping(chosen, Duration);
+        var ranges = cuts.Select(cut => new AudioRange(cut.Start, cut.End)).ToArray();
+        bool Covered(AudioRange range) => ranges.Any(range.Overlaps);
+        if (kept != null && kept.Any(Covered))
+            throw new InvalidOperationException("Un corte invade una toma marcada para conservar. Ajusta el rango o retira el corte.");
+        if (draft.Voice.Any(item => Covered(item.Range)))
+            throw new InvalidOperationException("Un corte invade voz pendiente de revisar. Escucha o reanaliza ese tramo primero.");
+        foreach (var group in draft.Groups)
+        {
+            var choices = group.Attempts.Any(take => take.Kind == TakeKind.Complete)
+                ? group.Attempts.Where(take => take.Kind == TakeKind.Complete) : group.Attempts;
+            if (choices.All(take => Covered(take.Range)))
+                throw new InvalidOperationException("El lote debe dejar al menos una toma completa por grupo. Revisa los cortes de «" + group.Title + "».");
+        }
+        return WaveformEditing.DeleteAssisted(editor, cuts);
+    }
+
+    public IReadOnlyList<AudioMarker> GetCleanupMarkers() => MarkerStore.List(editor.Project)
+        .Where(marker => marker.Name.StartsWith("Revisar corte · ", StringComparison.Ordinal)).ToArray();
+
+    public AudioPlayback PreviewCleanup(AudioRange range)
+    {
+        if (!double.IsFinite(range.Start) || !double.IsFinite(range.End) || range.Start < 0 || range.End > Duration ||
+            Math.Round(range.End * 48000) <= Math.Round(range.Start * 48000))
+            throw new ArgumentException("El corte está fuera del audio.");
+        var scratch = new Editor();
+        scratch.Reset(Store.Copy(editor.Project));
+        WaveformEditing.DeleteRange(scratch, range.Start, range.End);
+        double start = Math.Max(0, range.Start - .75), end = Math.Min(scratch.Project.Active.Length, range.Start + .75);
+        if (end <= start) throw new InvalidOperationException("El corte no deja audio para escuchar.");
+        return new AudioPlayback(scratch.Project, start, end);
     }
 
     public WordFinderIndex CreateSearchIndex() => WordFinderIndex.Build(editor.Project);

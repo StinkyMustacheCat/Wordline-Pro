@@ -2,7 +2,12 @@ using Wordline.Editing;
 
 namespace Wordline.Engine;
 
-public readonly record struct AudioRange(double Start, double End);
+public readonly record struct AudioRange(double Start, double End)
+{
+    public bool Overlaps(AudioRange other) =>
+        Math.Round(Start * 48000) < Math.Round(other.End * 48000) &&
+        Math.Round(other.Start * 48000) < Math.Round(End * 48000);
+}
 public sealed record WaveformSource(string Id, float[] Peaks, float[] Rms);
 public sealed record TimelineClip(double Start, double End, double SourceStart, double Speed, double SourceDuration, string SourceId);
 public sealed record TimelineView(double Duration, IReadOnlyList<TimelineClip> Clips);

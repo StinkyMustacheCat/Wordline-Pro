@@ -186,15 +186,16 @@ namespace Wordline.Editing {
    Store.Validate(project);double length=project.Active.Length;
    double end=Math.Min(stop??length,length);
    if(length<=0||seek>=end)throw new Exception("No hay audio que exportar.");
-   var clips=project.Active.clips.Where(c=>c.enabled&&c.End>seek&&c.timeline_start.Seconds<end&&project.Active.tracks.Find(t=>t.id==c.track_id).enabled).OrderBy(c=>c.timeline_start.Seconds).ToList();
+   var sections=JoinRenderLayout.Create(project.Active,seek,end);
    var args=new StringBuilder("-hide_banner -loglevel error -nostdin -y ");
    var graph=new List<string>{"anullsrc=r=48000:cl=stereo,atrim=duration="+N(end-seek)+"[silence]"};
    var channels=new List<string>{"[silence]"};int index=0;
-   foreach(var clip in clips){
+   foreach(var section in sections){
+    var clip=section.Clip;
     var asset=project.assets.Find(a=>a.id==clip.asset_id);var stream=asset.streams.Find(s=>s.id==clip.stream_id);var track=project.Active.tracks.Find(t=>t.id==clip.track_id);
     if(stream.kind!="audio")throw new Exception("AudioRender solo acepta pistas de audio.");
-    double audibleStart=Math.Max(seek,clip.timeline_start.Seconds),audibleEnd=Math.Min(end,clip.End);
-    double audibleDuration=audibleEnd-audibleStart,sourceStart=clip.source_in.Seconds+(audibleStart-clip.timeline_start.Seconds)*clip.speed.Seconds;
+    double audibleStart=section.AudibleStart,audibleEnd=section.End;
+    double audibleDuration=audibleEnd-section.RenderStart,sourceStart=Math.Max(0,clip.source_in.Seconds+(section.RenderStart-clip.timeline_start.Seconds)*clip.speed.Seconds);
     // MP3 decoding can begin with silent frames after a random seek. Decode the
     // preceding frames for the bit reservoir, then discard that audio in the graph.
     double lead=stream.codec=="mp3"?Math.Min(sourceStart,.35):0;
@@ -204,7 +205,7 @@ namespace Wordline.Editing {
     string label="a"+index;
     var effectFilters=clip.effects.Where(effect=>effect.enabled).Select(effect=>AudioEffects.Filter(effect,audibleDuration)).Where(filter=>!String.IsNullOrEmpty(filter)).ToList();
     string trim=lead>0?"start="+N(lead)+":end="+N(lead+sourceDuration):"duration="+N(sourceDuration);
-    graph.Add("["+index+":"+stream.ordinal+"]atrim="+trim+",asetpts=PTS-STARTPTS,"+(tempo.Count==0?"":String.Join(",",tempo)+",")+"aresample=48000,aformat=channel_layouts=stereo,atrim=duration="+N(audibleDuration)+(effectFilters.Count==0?"":","+String.Join(",",effectFilters))+",atrim=duration="+N(audibleDuration)+",volume="+N(clip.gain_db+track.gain_db)+"dB,adelay="+((long)Math.Round((audibleStart-seek)*48000))+"S:all=1["+label+"]");
+    graph.Add("["+index+":"+stream.ordinal+"]atrim="+trim+",asetpts=PTS-STARTPTS,"+(tempo.Count==0?"":String.Join(",",tempo)+",")+"aresample=48000,aformat=channel_layouts=stereo,atrim=duration="+N(audibleDuration)+(effectFilters.Count==0?"":","+String.Join(",",effectFilters))+",atrim=duration="+N(audibleDuration)+",volume="+N(clip.gain_db+track.gain_db)+"dB"+section.Filters+",adelay="+((long)Math.Round((audibleStart-seek)*48000))+"S:all=1["+label+"]");
     channels.Add("["+label+"]");index++;
    }
    int subtitleIndex=-1,metadataIndex=-1;

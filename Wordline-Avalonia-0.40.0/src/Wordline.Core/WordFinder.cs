@@ -36,7 +36,7 @@ namespace Wordline.Editing {
    }
    return index;
   }
-  static List<string> Terms(string value){
+  public static List<string> Terms(string value){
    var result=new List<string>();var token=new StringBuilder();
    foreach(char ch in (value??"").Normalize(NormalizationForm.FormD)){
     if(CharUnicodeInfo.GetUnicodeCategory(ch)==UnicodeCategory.NonSpacingMark)continue;

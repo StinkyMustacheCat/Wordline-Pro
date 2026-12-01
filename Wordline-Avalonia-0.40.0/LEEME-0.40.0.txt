@@ -1,0 +1,17 @@
+Wordline Pro 0.40.0 · Avalonia
+
+Coloca FFmpeg y FFprobe para Windows x64 en runtime, junto a Wordline.exe.
+Abre Wordline.exe o usa Wordline-Software.cmd para dibujar por software.
+
+Limpieza asistida
+1. Abre «Limpieza…» con audio transcrito. El guion guardado en Parallel Word
+   puede ayudar a agrupar tomas. También se buscan frases repetidas sin guion.
+2. Escucha una toma sola o en contexto. Puedes proteger la toma que quieras
+   conservar y añadir al lote solo los cortes que quieras revisar.
+3. Ajusta los límites y escucha el empalme de cada corte pendiente.
+4. Aplica el lote cuando esté listo. Las marcas naranjas señalan los empalmes
+   y aparecen en «Cortes asistidos». Ctrl+Z revierte todo el lote.
+
+«Voz por revisar» muestra zonas señaladas por el análisis que quedaron sin texto.
+Desde ahí puedes escucharlas o lanzar el reanálisis de ese tramo. El ritmo y el
+nivel medido entre palabras sirven como referencia para la revisión de tomas.

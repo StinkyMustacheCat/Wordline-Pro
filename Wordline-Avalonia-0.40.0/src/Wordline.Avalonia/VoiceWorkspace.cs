@@ -14,6 +14,7 @@ internal sealed partial class MainWindow
 {
     private readonly ListBox segments = new();
     private readonly ListBox reviews = new();
+    private readonly ListBox cleanupMarkers = new();
     private readonly TextBox continuous = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true };
     private readonly ComboBox language = new() { ItemsSource = new[] { "Español", "Automático", "Inglés" }, SelectedIndex = 0 };
     private readonly List<Button> voiceActions = [];
@@ -32,6 +33,11 @@ internal sealed partial class MainWindow
             (string.IsNullOrWhiteSpace(Review.suggestion) ? "" : " · " + Review.suggestion) + (Review.resolved ? " ✓" : "");
     }
 
+    private sealed record CleanupMarkerRow(AudioMarker Marker)
+    {
+        public override string ToString() => $"{WaveformView.FormatTime(Marker.Time)}   {Marker.Name}";
+    }
+
     private sealed record SearchRow(WordFinderHit Hit)
     {
         public override string ToString() => $"{Hit.location}   {WaveformView.FormatTime(Hit.start)}\n{Hit.context}";
@@ -44,7 +50,8 @@ internal sealed partial class MainWindow
         foreach (var (title, execute) in new (string, Func<Task>)[]
         {
             ("Analizar audio", () => Analyze(false)), ("Reanalizar tramo", () => Analyze(true)),
-            ("Importar texto…", PickTranscript), ("Buscar voz…", OpenFinder), ("Limpieza…", FindCleanup)
+            ("Importar texto…", PickTranscript), ("Buscar voz…", OpenFinder), ("Parallel Word…", OpenParallelWord),
+            ("Limpieza…", FindCleanup)
         })
         {
             var button = MakeButton(title, execute);
@@ -93,13 +100,26 @@ internal sealed partial class MainWindow
         AddRow(reviewPanel, reviewTools, 0);
         AddRow(reviewPanel, reviews, 1);
 
+        var markerPanel = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+        void JumpToCut()
+        {
+            if (busy || cleanupMarkers.SelectedItem is not CleanupMarkerRow row) return;
+            StopPlayback();
+            wave.SetSelection(null, row.Marker.Time);
+            wave.UpdatePlayhead(row.Marker.Time);
+        }
+        cleanupMarkers.DoubleTapped += (_, _) => JumpToCut();
+        AddRow(markerPanel, MakeButton("Ir al corte", () => RunSync(JumpToCut)), 0);
+        AddRow(markerPanel, cleanupMarkers, 1);
+
         var tabs = new TabControl
         {
             ItemsSource = new[]
             {
                 new TabItem { Header = "Segmentos", Content = segmentPanel },
                 new TabItem { Header = "Texto", Content = continuous },
-                new TabItem { Header = "Revisiones", Content = reviewPanel }
+                new TabItem { Header = "Revisiones", Content = reviewPanel },
+                new TabItem { Header = "Cortes asistidos", Content = markerPanel }
             },
             SelectedIndex = 0
         };
@@ -124,6 +144,9 @@ internal sealed partial class MainWindow
         string? currentReview = (reviews.SelectedItem as ReviewRow)?.Review.id;
         var words = data.words.Select(word => new SegmentRow(word)).ToArray();
         var spans = data.reviews.Select(review => new ReviewRow(review)).ToArray();
+        var cuts = session.GetCleanupMarkers();
+        cleanupMarkers.ItemsSource = cuts.Select(marker => new CleanupMarkerRow(marker)).ToArray();
+        wave.SetCleanupMarkers(cuts.Select(marker => marker.Time).ToArray());
         segments.ItemsSource = words;
         reviews.ItemsSource = spans;
         segments.SelectedItem = words.FirstOrDefault(row => row.Word.id == currentWord);
@@ -332,24 +355,11 @@ internal sealed partial class MainWindow
         catch (OperationCanceledException) { status.Text = "Búsqueda cancelada"; return; }
         finally { voiceWork = null; busy = false; RefreshControls(); }
         status.Text = $"{draft.Suggestions.Count} sugerencia(s) de limpieza";
-        if (draft.Suggestions.Count == 0) return;
-        var list = new ListBox { ItemsSource = draft.Suggestions, SelectionMode = SelectionMode.Multiple | SelectionMode.Toggle };
-        var layout = new Grid { Margin = new Thickness(16), RowDefinitions = new RowDefinitions("*,Auto") };
-        var dialog = VoiceDialog("Limpieza asistida", layout);
-        var actions = new WrapPanel();
-        actions.Children.Add(MakeButton("Escuchar sugerencia", () => RunSync(() =>
+        if (draft.Suggestions.Count == 0 && draft.Groups.Count == 0 && draft.Voice.Count == 0)
         {
-            if (list.SelectedItem is CleanupSuggestion item) BeginPlayback(session.Play(new AudioRange(item.Start, item.End)), true);
-        })));
-        actions.Children.Add(MakeButton("Aplicar selección", () => RunSync(() => dialog.Close(list.SelectedItems?.Cast<CleanupSuggestion>().ToArray()))));
-        AddRow(layout, list, 0); AddRow(layout, actions, 1);
-        var chosen = await dialog.ShowDialog<CleanupSuggestion[]?>(this);
-        StopPlayback();
-        if (chosen is { Length: > 0 })
-        {
-            int count = session.ApplyCleanup(draft, chosen);
-            ApplyTimeline(false);
-            status.Text = $"Limpieza aplicada a {count} tramo(s). Ctrl+Z revierte el lote.";
+            status.Text = "No se encontraron tramos de limpieza para revisar.";
+            return;
         }
+        await ReviewCleanup(draft);
     }
 }

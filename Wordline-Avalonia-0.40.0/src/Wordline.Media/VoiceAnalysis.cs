@@ -42,7 +42,7 @@ namespace Wordline.Editing {
     string python=Path.Combine(root,"runtime","python","python.exe");
     string script=Path.Combine(root,"runtime","asr","wordline_asr.pyc");
     string model=Path.Combine(root,"runtime","models","asr");
-    if(!File.Exists(python)||!File.Exists(script)||!File.Exists(Path.Combine(model,"model.bin")))throw new Exception("Falta el motor local de transcripción. Consulta la guía de compilación para preparar Python, el módulo de voz y el modelo.");
+    if(!File.Exists(python)||!File.Exists(script)||!File.Exists(Path.Combine(model,"model.bin")))throw new Exception("Falta el motor local de transcripción. Ejecuta Preparar-Transcripcion.ps1 en la carpeta de Wordline.");
     token.ThrowIfCancellationRequested();
     var errors=new StringBuilder();
     string arguments=Tools.Q(script)+" --input "+Tools.Q(wav)+" --output "+Tools.Q(json)+" --model "+Tools.Q(model)+" --language "+Tools.Q(language);

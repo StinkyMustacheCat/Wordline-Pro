@@ -133,6 +133,14 @@ namespace Wordline.Editing {
     Write(p,d);
    });
   }
+  internal static void MarkJoinTiming(Project project,long from,long until){
+   if(!Exists(project))return;
+   var data=Read(project);bool changed=false;
+   foreach(var word in data.words.Where(word=>word.start<until&&word.end>from&&!word.timing_uncertain)){
+    word.timing_uncertain=true;changed=true;
+   }
+   if(changed)Write(project,data);
+  }
   internal static void DeleteRange(Project project,long from,long until){
    if(!Exists(project))return;var d=Read(project);long removed=until-from;
    var keptWords=new List<TranscriptWord>();
